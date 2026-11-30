@@ -250,8 +250,8 @@ opts.server.default_settings = {
       },
     },
     check = {
-      command = "clippy",
-      extraArgs = { "--all", "--", "-W", "clippy::all" },
+      command = "check", -- command = "clippy",
+      -- extraArgs = { "--all", "--", "-W", "clippy::all" },
       extraEnv = {
         CC = "clang",
         CXX = "clang++",

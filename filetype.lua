@@ -224,5 +224,10 @@ vim.filetype.add({
     [".*README.(%a+)"] = function(_, _, ext)
       return readme_filetypes[ext]
     end,
+
+    [".*%.ya?ml%.tftpl"] = "yaml.tftpl",
+    [".*%.json%.tftpl"] = "json.tftpl",
+    [".*%.sh%.tftpl"] = "sh.tftpl",
+    [".*%.tftpl"] = "tftpl",
   },
 })

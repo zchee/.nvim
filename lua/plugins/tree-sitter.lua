@@ -17,6 +17,11 @@ vim.treesitter.language.register("hcl", "docker-bake")
 -- "conf" guess these files used to land on.
 vim.treesitter.language.register("cpp", "metal")
 
+vim.treesitter.language.register("yaml", "yaml.tftpl")
+vim.treesitter.language.register("json", "json.tftpl")
+vim.treesitter.language.register("bash", "sh.tftpl")
+vim.treesitter.language.register("terraform", "tftpl")
+
 local nts = require("nvim-treesitter")
 
 -- Fresh install dir for the main-branch parser layout; the master-era

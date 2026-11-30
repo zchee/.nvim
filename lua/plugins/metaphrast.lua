@@ -35,48 +35,21 @@ metaphrast.setup({
   },
   providers = {
     deepl = {
-      api_key = vim.env.ZCHEE_DEEPL_API_KEY,
-      -- base_url = "https://api-free.deepl.com/v2/translate",
+      api_key = vim.env.METAPHRAST_DEEPL_API_KEY,
       base_url = "https://api.deepl.com/v2/translate",
       price_per_million_chars = 25.0,
     },
     google_llm = {
-      api_key = vim.env.GOOGLE_API_KEY or vim.env.GOOGLE_TRANSLATE_KEY,
+      api_key = vim.env.GOOGLE_API_KEY,
       gcp_project_id = "gaudiy-ai",
       location = "global",
     },
     google = {
       api_key = vim.env.GOOGLE_API_KEY or vim.env.GOOGLE_TRANSLATE_KEY,
-      -- The standard variable wins; METAFRASTIS_* is the spelling from before
-      -- the plugin was renamed to metaphrast, still what the shell exports.
-      gcp_project_id = vim.env.GOOGLE_CLOUD_PROJECT
-        or vim.env.METAPHRAST_GCP_PROJECT
-        or vim.env.METAFRASTIS_GCP_PROJECT,
+      gcp_project_id = vim.env.METAPHRAST_GCP_PROJECT or vim.env.GOOGLE_CLOUD_PROJECT,
       model = "v2",
       base_url = "https://translation.googleapis.com/language/translate/v2",
       price_per_million_chars = 20.0,
-    },
-    openai = {
-      api_key = vim.env.OPENAI_API_KEY,
-      model = "gpt-5.6-luna",
-      base_url = "https://api.openai.com/v1/responses",
-      input_per_million = 0.15,
-      output_per_million = 0.60,
-    },
-    gemini = {
-      api_key = vim.env.GOOGLE_API_KEY,
-      model = "gemini-3.8-flash",
-      base_url = "https://generativelanguage.googleapis.com/v1beta/models",
-      input_per_million = 0.30,
-      output_per_million = 2.50,
-    },
-    openrouter = {
-      api_key = vim.env.OPENROUTER_METAPHRAST_API_KEY or vim.env.OPENROUTER_METAFRASTIS_API_KEY,
-      model = "deepseek/deepseek-v4-flash",
-      base_url = "https://openrouter.ai/api/v1/chat/completions",
-      input_per_million = 0.15,
-      output_per_million = 0.60,
-      referer = "https://github.com/zchee/metaphrast.nvim",
     },
   },
 })

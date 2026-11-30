@@ -331,8 +331,8 @@ return {
         writestring = true,
         yield = true,
         -- NOTE(zchee): those analyzer is not safe to enable by default
-        appendclipped = true,
-        slicesdelete = true,
+        appendclipped = false,
+        slicesdelete = false,
         -- staticcheck: https://staticcheck.dev/docs/checks
         -- `staticcheck = true` turns on every staticcheck analyzer not named
         -- here, so with it only the `false` entries change anything.
@@ -449,7 +449,6 @@ return {
       mcpTools = vim.empty_dict(),
       renameMovesSubpackages = true,
       fileWatcher = "fsnotify", -- "off", "fsnotify", "poll"
-      moveDeclaration = true,
       -- Only the gopls-test-tmpl branch of ~/go/src/golang.org/x/tools reads
       -- this; upstream gopls answers it with "Invalid settings: unexpected setting".
       testTemplatePath = vim.fs.joinpath(util.xdg_config_home(), "/go/gopls/template/base.go"),

@@ -20,6 +20,7 @@ vim.treesitter.language.register("cpp", "metal")
 vim.treesitter.language.register("yaml", "yaml.tftpl")
 vim.treesitter.language.register("json", "json.tftpl")
 vim.treesitter.language.register("bash", "sh.tftpl")
+vim.treesitter.language.register("ini", "ini.tftpl")
 vim.treesitter.language.register("terraform", "tftpl")
 
 local nts = require("nvim-treesitter")

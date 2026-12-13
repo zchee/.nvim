@@ -228,6 +228,9 @@ vim.filetype.add({
     [".*%.ya?ml%.tftpl"] = "yaml.tftpl",
     [".*%.json%.tftpl"] = "json.tftpl",
     [".*%.sh%.tftpl"] = "sh.tftpl",
-    [".*%.tftpl"] = "tftpl",
+    [".*%.ini%.tftpl"] = "ini.tftpl",
+    -- Equal-priority patterns run in no fixed order, so without the lower
+    -- priority this catch-all sometimes wins over the typed variants above.
+    [".*%.tftpl"] = { "tftpl", { priority = -1 } },
   },
 })

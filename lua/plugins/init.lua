@@ -60,7 +60,7 @@ return {
         opacity = 0.2,
       },
       scroll = {
-        disable = false,
+        disable = true,
         top_offset_pct = 35,
       },
       debounce_ms = 30, -- Delay between a buffer change and the update sent to the browser.

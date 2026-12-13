@@ -250,7 +250,7 @@ return {
     -- Old-hash dylibs are pruned only after a successful build; if the build
     -- fails, implementation = "rust" hard-errors instead of silently reusing
     -- a stale matcher. After :Lazy update, verify this build ran.
-    build = 'env -u RUSTFLAGS cargo build --release && mkdir -p lib && rm -f lib/libblink_cmp_fuzzy.dylib.* && cp target/release/libblink_cmp_fuzzy.dylib "lib/libblink_cmp_fuzzy.dylib.$(git rev-parse HEAD | cut -c1-7)"',
+    build = 'RUSTFLAGS="-C target-cpu=apple-m3 -C target-feature=+neon -C opt-level=3 -C codegen-units=1 -C panic=abort -C force-frame-pointers=on -C debug-assertions=off -C overflow-checks=off -Z dylib-lto -Z mir-opt-level=4 -Z inline-mir=yes -C llvm-args=-unroll-threshold=500 -C llvm-args=-enable-dfa-jump-thread -C link-arg=-undefined -C link-arg=dynamic_lookup" cargo +nightly build --release && mkdir -p lib && rm -f lib/libblink_cmp_fuzzy.dylib.* && cp target/release/libblink_cmp_fuzzy.dylib "lib/libblink_cmp_fuzzy.dylib.$(git rev-parse HEAD | cut -c1-7)"',
     event = { "InsertEnter" },
     dependencies = {
       -- blink.cmp v2 split its Rust/native runtime into a separate plugin.

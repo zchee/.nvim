@@ -150,18 +150,26 @@ write(vim.fs.joinpath(home, ".config", "asm-lsp", ".asm-lsp.toml"), {
 local root_error = "Unable to detect project root directory"
 
 -- A local asm-lsp answers documentSymbol at once, but on GitHub's macOS
--- runners the answer came late enough that a fixed 3 s wait failed in two of
--- four runs. The deadline only bounds a server that never answers; a working
--- one ends the wait early.
-local symbols_deadline_ms = 30000
+-- runners no successful answer came within a fixed 3 s wait in two of four
+-- runs. Every wait below ends as soon as its condition holds; the deadline
+-- only bounds a server that never gets there.
+local deadline_ms = 30000
 
---- Starts asm-lsp on `buf` with `root_dir` and reports the showMessage texts
---- the server sent. With `ask_symbols` it also asks
---- textDocument/documentSymbol, again after every error reply, until the
---- server answers or the deadline passes, and reports that answer (nil when
---- none came), the last error reply, and the milliseconds the answer took.
+---@class AsmLspRun
+---@field messages string[] showMessage texts the server sent
+---@field symbols? table[] the documentSymbol answer (nil when none came)
+---@field last_err? table the last error reply to documentSymbol
+---@field asks integer documentSymbol requests sent
+---@field elapsed_ms? integer from the first request to the answer or deadline
+
+--- Starts asm-lsp on `buf` with `root_dir` and collects the showMessage texts
+--- the server sends. Without `ask_symbols` it waits for the first message;
+--- with it, it asks textDocument/documentSymbol, again after every error
+--- reply, until the server answers.
+---@return AsmLspRun
 local function run(name, buf, root_dir, ask_symbols)
-  local messages = {}
+  ---@type AsmLspRun
+  local res = { messages = {}, asks = 0 }
   local client_id = vim.lsp.start({
     name = name,
     cmd = config.cmd,
@@ -169,7 +177,7 @@ local function run(name, buf, root_dir, ask_symbols)
     root_dir = root_dir,
     handlers = {
       ["window/showMessage"] = function(_, result)
-        table.insert(messages, result.message)
+        table.insert(res.messages, result.message)
       end,
     },
   }, {
@@ -188,32 +196,33 @@ local function run(name, buf, root_dir, ask_symbols)
     ("%s: asm-lsp never finished initialize"):format(name)
   )
   -- The config is read right after `initialized`; give a failing server the
-  -- time to say so before asking it anything.
-  vim.wait(1500, function()
-    return #messages > 0
+  -- time to say so before asking it anything. A run that expects the
+  -- complaint waits for it, however slow the server is.
+  vim.wait(ask_symbols and 1500 or deadline_ms, function()
+    return #res.messages > 0 or client:is_stopped()
   end, 20)
 
-  local symbols, last_err, elapsed_ms
   if ask_symbols and not client:is_stopped() then
     local started = vim.uv.hrtime()
     local pending = false
     local function ask()
       pending = true
+      res.asks = res.asks + 1
       local sent = client:request("textDocument/documentSymbol", {
         textDocument = vim.lsp.util.make_text_document_params(buf),
       }, function(err, result)
         pending = false
         if err == nil then
-          symbols = result or {}
+          res.symbols = result or {}
         else
-          last_err = err
+          res.last_err = err
         end
       end, buf)
       pending = sent and pending
     end
     ask()
-    vim.wait(symbols_deadline_ms, function()
-      if symbols ~= nil or client:is_stopped() then
+    vim.wait(deadline_ms, function()
+      if res.symbols ~= nil or client:is_stopped() then
         return true
       end
       if not pending then
@@ -221,21 +230,21 @@ local function run(name, buf, root_dir, ask_symbols)
       end
       return false
     end, 50)
-    elapsed_ms = math.floor((vim.uv.hrtime() - started) / 1e6)
+    res.elapsed_ms = math.floor((vim.uv.hrtime() - started) / 1e6)
   end
 
   client:stop(true)
   vim.wait(2000, function()
     return client:is_stopped()
   end, 20)
-  return messages, symbols, last_err, elapsed_ms
+  return res
 end
 
 do
   local buf = buffer_for(bare)
   -- Only the messages matter here: a server that announced the root error
   -- answers nothing before it exits.
-  local messages = run("asm_lsp_spec_nil_root", buf, nil, false)
+  local messages = run("asm_lsp_spec_nil_root", buf, nil, false).messages
   local reproduced = vim.iter(messages):any(function(m)
     return m:find(root_error, 1, true) ~= nil
   end)
@@ -248,31 +257,33 @@ do
   )
 end
 
-local symbols_ms
+local resolved
 do
   local buf = buffer_for(bare)
-  local messages, symbols, last_err, elapsed_ms = run("asm_lsp_spec_resolved_root", buf, resolve(buf), true)
-  symbols_ms = elapsed_ms
-  for _, message in ipairs(messages) do
+  resolved = run("asm_lsp_spec_resolved_root", buf, resolve(buf), true)
+  for _, message in ipairs(resolved.messages) do
     assert_truthy(
       not message:find(root_error, 1, true),
       ("the resolved root must satisfy asm-lsp, got %q"):format(message)
     )
   end
   assert_truthy(
-    symbols and #symbols > 0,
-    ("asm-lsp must answer documentSymbol with the fixture's label on the resolved root, got %s after %s ms, last error: %s, messages: %s"):format(
-      vim.inspect(symbols),
-      vim.inspect(elapsed_ms),
-      vim.inspect(last_err),
-      vim.inspect(messages)
+    resolved.symbols and #resolved.symbols > 0,
+    ("asm-lsp must answer documentSymbol with the fixture's label on the resolved root, got %s after %s ms and %d asks, last error: %s, messages: %s"):format(
+      vim.inspect(resolved.symbols),
+      vim.inspect(resolved.elapsed_ms),
+      resolved.asks,
+      vim.inspect(resolved.last_err),
+      vim.inspect(resolved.messages)
     )
   )
 end
 
 vim.fn.delete(base, "rf")
 print(
-  ("OK: asm_lsp roots every buffer it can name, and asm-lsp starts on a marker-less file with a [[project]] config (documentSymbol answered in %d ms)"):format(
-    symbols_ms
+  ("OK: asm_lsp roots every buffer it can name, and asm-lsp starts on a marker-less file with a [[project]] config (documentSymbol answered in %d ms after %d asks, last error: %s)"):format(
+    resolved.elapsed_ms,
+    resolved.asks,
+    vim.inspect(resolved.last_err)
   )
 )

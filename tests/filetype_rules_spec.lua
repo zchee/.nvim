@@ -77,7 +77,10 @@ local cases = {
   -- Go templates: the content fallback, and a shebang beating it
   { path = "notes", lines = { "Hello {{ .Name }}" }, ft = "gotmpl", why = "Go template action in an unknown file" },
   {
-    path = "run",
+    -- Not "run": the runtime's `s6.*/run$` (execline) matches the whole
+    -- path, and the scratch root inherits $TMPDIR, whose random macOS
+    -- /var/folders name can contain "s6" (the GitHub runner's does).
+    path = "greet",
     lines = { "#!/bin/sh", 'echo "{{ .X }}"' },
     ft = "sh",
     why = "a #!/bin/sh script containing {{ .X }} is still sh",

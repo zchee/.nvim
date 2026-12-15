@@ -149,10 +149,18 @@ write(vim.fs.joinpath(home, ".config", "asm-lsp", ".asm-lsp.toml"), {
 
 local root_error = "Unable to detect project root directory"
 
---- Starts asm-lsp on `buf` with `root_dir`, then reports the showMessage
---- texts the server sent and the symbols it answered textDocument/documentSymbol
---- with (nil when it never answered).
-local function run(name, buf, root_dir)
+-- A local asm-lsp answers documentSymbol at once, but on GitHub's macOS
+-- runners the answer came late enough that a fixed 3 s wait failed in two of
+-- four runs. The deadline only bounds a server that never answers; a working
+-- one ends the wait early.
+local symbols_deadline_ms = 30000
+
+--- Starts asm-lsp on `buf` with `root_dir` and reports the showMessage texts
+--- the server sent. With `ask_symbols` it also asks
+--- textDocument/documentSymbol, again after every error reply, until the
+--- server answers or the deadline passes, and reports that answer (nil when
+--- none came), the last error reply, and the milliseconds the answer took.
+local function run(name, buf, root_dir, ask_symbols)
   local messages = {}
   local client_id = vim.lsp.start({
     name = name,
@@ -185,30 +193,49 @@ local function run(name, buf, root_dir)
     return #messages > 0
   end, 20)
 
-  local symbols
-  if not client:is_stopped() then
-    client:request("textDocument/documentSymbol", {
-      textDocument = vim.lsp.util.make_text_document_params(buf),
-    }, function(err, result)
-      if err == nil then
-        symbols = result or {}
+  local symbols, last_err, elapsed_ms
+  if ask_symbols and not client:is_stopped() then
+    local started = vim.uv.hrtime()
+    local pending = false
+    local function ask()
+      pending = true
+      local sent = client:request("textDocument/documentSymbol", {
+        textDocument = vim.lsp.util.make_text_document_params(buf),
+      }, function(err, result)
+        pending = false
+        if err == nil then
+          symbols = result or {}
+        else
+          last_err = err
+        end
+      end, buf)
+      pending = sent and pending
+    end
+    ask()
+    vim.wait(symbols_deadline_ms, function()
+      if symbols ~= nil or client:is_stopped() then
+        return true
       end
-    end, buf)
-    vim.wait(3000, function()
-      return symbols ~= nil
-    end, 20)
+      if not pending then
+        ask()
+      end
+      return false
+    end, 50)
+    elapsed_ms = math.floor((vim.uv.hrtime() - started) / 1e6)
   end
 
   client:stop(true)
   vim.wait(2000, function()
     return client:is_stopped()
   end, 20)
-  return messages, symbols
+  return messages, symbols, last_err, elapsed_ms
 end
 
 do
   local buf = buffer_for(bare)
-  local messages = run("asm_lsp_spec_nil_root", buf, nil)
+  -- Only the messages matter here: a server that announced the root error
+  -- answers nothing before it exits.
+  local messages = run("asm_lsp_spec_nil_root", buf, nil, false)
   local reproduced = vim.iter(messages):any(function(m)
     return m:find(root_error, 1, true) ~= nil
   end)
@@ -221,9 +248,11 @@ do
   )
 end
 
+local symbols_ms
 do
   local buf = buffer_for(bare)
-  local messages, symbols = run("asm_lsp_spec_resolved_root", buf, resolve(buf))
+  local messages, symbols, last_err, elapsed_ms = run("asm_lsp_spec_resolved_root", buf, resolve(buf), true)
+  symbols_ms = elapsed_ms
   for _, message in ipairs(messages) do
     assert_truthy(
       not message:find(root_error, 1, true),
@@ -232,12 +261,18 @@ do
   end
   assert_truthy(
     symbols and #symbols > 0,
-    ("asm-lsp must answer documentSymbol with the fixture's label on the resolved root, got %s, messages: %s"):format(
+    ("asm-lsp must answer documentSymbol with the fixture's label on the resolved root, got %s after %s ms, last error: %s, messages: %s"):format(
       vim.inspect(symbols),
+      vim.inspect(elapsed_ms),
+      vim.inspect(last_err),
       vim.inspect(messages)
     )
   )
 end
 
 vim.fn.delete(base, "rf")
-print("OK: asm_lsp roots every buffer it can name, and asm-lsp starts on a marker-less file with a [[project]] config")
+print(
+  ("OK: asm_lsp roots every buffer it can name, and asm-lsp starts on a marker-less file with a [[project]] config (documentSymbol answered in %d ms)"):format(
+    symbols_ms
+  )
+)

@@ -146,6 +146,8 @@ BlinkCmpMenu {link="Normal"}
 BlinkCmpMenuBorder {link="Normal"}
 BlinkCmpMenuSelection {link="WildMenu"}
 BlinkCmpSource {link="Normal"}
+Bold {bold=true,cterm={bold=true}}
+BoldItalic {bold=true,cterm={bold=true,italic=true},italic=true}
 Boolean {blend=0,fg=13079274}
 Changed {ctermfg=14,fg=9238775}
 Character {link="Constant"}
@@ -234,6 +236,7 @@ Identifier {blend=0,fg=16763755}
 Ignore {blend=0,strikethrough=true}
 IncSearch {bg=13079274,blend=0,fg=0}
 Include {blend=0,fg=7723007}
+Italic {cterm={italic=true},italic=true}
 Keyword {blend=0,fg=13079274}
 Label {link="Statement"}
 LineNr {blend=0,bold=true,fg=7697781}
@@ -433,6 +436,7 @@ RedrawDebugClear {bg=7033600,ctermbg=11,ctermfg=0}
 RedrawDebugComposed {bg=21795,ctermbg=10,ctermfg=0}
 RedrawDebugNormal {cterm={reverse=true},reverse=true}
 RedrawDebugRecompose {bg=5832712,ctermbg=9,ctermfg=0}
+Regexp {link="Constant"}
 Removed {ctermfg=9,fg=16761017}
 Repeat {blend=0,fg=7772903}
 Search {bg=3422529,blend=0}
@@ -450,6 +454,7 @@ SpellRare {blend=0,sp=9238775,underline=true}
 Statement {blend=0,fg=7772903}
 StatusLine {blend=0,fg=15922163}
 StatusLineNC {blend=0,fg=5526612}
+StatusLineRemote {link="DiffAdd"}
 StatusLineTerm {blend=0,fg=15922163}
 StatusLineTermNC {blend=0,fg=5526612}
 StderrMsg {link="ErrorMsg"}

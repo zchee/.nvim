@@ -370,6 +370,25 @@ ovr("doxygenBrief", { fg = "#81a2be", bg = hi_none })
 ovr("doxygenSpecialMultilineDesc", { fg = "#81a2be", bg = hi_none })
 ovr("doxygenSpecialOnelineDesc", { fg = "#81a2be", bg = hi_none })
 
+-- Captures nvim-treesitter split off from a broader one. In these languages
+-- the new name replaces exactly one old capture, so linking it back is enough;
+-- where a new capture merges two old ones, after/queries/<lang> restates them.
+for group, old in pairs({
+  ["@constant.builtin.jinja"] = "@constant",
+  ["@constant.builtin.jinja_inline"] = "@constant",
+  ["@constant.builtin.json5"] = "@constant",
+  ["@keyword.operator.awk"] = "@operator",
+  ["@keyword.operator.kotlin"] = "@operator",
+  ["@label.hcl"] = "@punctuation.delimiter",
+  ["@label.terraform"] = "@punctuation.delimiter",
+  ["@number.float.dart"] = "@number",
+  ["@number.float.yaml"] = "@number",
+  ["@punctuation.special.gotmpl"] = "@punctuation.bracket",
+  ["@punctuation.special.helm"] = "@punctuation.bracket",
+}) do
+  ovr(group, { link = old })
+end
+
 --- third-party
 ovr("LspSignatureActiveParameter", { fg = hi_none, bg = "#343941", blend = 10 })
 ovr("LspInlayHint", { fg = "#787f86", bg = hi_none, bold = false, italic = true, blend = 50 })

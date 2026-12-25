@@ -19,6 +19,9 @@
 @conditional.default.go {link="Statement"}
 @constant {link="Constant"}
 @constant.builtin {link="Special"}
+@constant.builtin.jinja {link="@constant"}
+@constant.builtin.jinja_inline {link="@constant"}
+@constant.builtin.json5 {link="@constant"}
 @constant.go {fg=13093064}
 @constant.python {blend=50,fg=15922163}
 @constant.rust {bold=true,cterm={bold=true},fg=12248445}
@@ -39,9 +42,13 @@
 @keyword.directive.goasm {link="Macro"}
 @keyword.function.go {link="Keyword"}
 @keyword.modifier.typescript {bold=true,cterm={bold=true},fg=13079274}
+@keyword.operator.awk {link="@operator"}
+@keyword.operator.kotlin {link="@operator"}
 @keyword.return.go {link="Statement"}
 @label {link="Label"}
 @label.c {link="@lsp.type.label.c"}
+@label.hcl {link="@punctuation.delimiter"}
+@label.terraform {link="@punctuation.delimiter"}
 @lsp.mod.deprecated {link="DiagnosticDeprecated"}
 @lsp.type.class {link="@type"}
 @lsp.type.comment {link="@comment"}
@@ -98,6 +105,8 @@
 @namespace.package.go {fg=9607583}
 @number {link="Number"}
 @number.float {link="Float"}
+@number.float.dart {link="@number"}
+@number.float.yaml {link="@number"}
 @number.go {link="Number"}
 @operator {link="Operator"}
 @parameter.go {link="None"}
@@ -106,6 +115,8 @@
 @property.yaml {fg=8495806}
 @punctuation {link="Delimiter"}
 @punctuation.special {link="Special"}
+@punctuation.special.gotmpl {link="@punctuation.bracket"}
+@punctuation.special.helm {link="@punctuation.bracket"}
 @rune_literal.go {link="String"}
 @spell.go {blend=70,fg=9607583}
 @spell.graphql {link="Comment"}

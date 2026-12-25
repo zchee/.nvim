@@ -6,7 +6,7 @@ package.path = table.concat({
   package.path,
 }, ";")
 
-local sel = require("plugins.treesitter_selection")
+local sel = require("plugins.nvim-treesitter.treesitter_selection")
 
 local function assert_equal(expected, actual, message)
   if expected ~= actual then

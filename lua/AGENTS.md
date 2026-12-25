@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-31 | Updated: 2026-09-29 -->
+<!-- Generated: 2026-07-31 | Updated: 2026-12-26 -->
 
 # lua
 
@@ -9,9 +9,8 @@ independent bootstrap paths, both entered from the repo root `init.lua`
 (there is no `lua/init.lua`): the normal Neovim path (`lua/config` +
 `lua/plugins`, LSP wired through `lua/lsp`) and the VSCode-Neovim path
 (`lua/code`, taken when `vim.g.vscode` is set, before anything else runs).
-Everything under `lua/util`, `lua/filetypes`, `lua/luasnippets`,
-`lua/lualine`, and `lua/nvim-treesitter` is support code: `require`d by
-other modules or by root `filetype.lua`, or found by a plugin through the
+Everything under `lua/util`, `lua/filetypes`, `lua/luasnippets` and
+`lua/lualine` is support code: `require`d by other modules or by root `filetype.lua`, or found by a plugin through the
 runtimepath.
 
 ## Key Files
@@ -28,7 +27,6 @@ below). The entry point that requires into this tree is the repo root
 | `lsp/` | Central LSP wiring: diagnostics, the shared capabilities and `on_attach`, the `vim.lsp.enable()` list and the global LSP keymaps; the per-server configs live in the repo-root `lsp/` (see lsp/AGENTS.md) |
 | `lualine/` | Custom lualine statusline theme, live only in the `plugins` ui mode (see lualine/AGENTS.md) |
 | `luasnippets/` | LuaSnip snippet definitions, one file per target filetype (see luasnippets/AGENTS.md) |
-| `nvim-treesitter/` | `parsers.lua` overlay shadowing the plugin registry by rtp order (custom/forked grammars survive install.lua's reload_parsers) — documented here, no separate AGENTS.md |
 | `plugins/` | `lazy.nvim` `LazySpec` plugin specs (see plugins/AGENTS.md) |
 | `util/` | Shared path/prefix/XDG helper module, required by the normal path and by root `filetype.lua` (see util/AGENTS.md) |
 
@@ -73,8 +71,8 @@ below). The entry point that requires into this tree is the repo root
 Headless regression specs live under the repo-root `tests/` directory
 (`tests/*_spec.lua`), not inside `lua/`; `tests/AGENTS.md` lists them all.
 The ones aimed at a module here include `goasm_filetype_spec.lua`
-(`lua/filetypes/goasm.lua`), `parsers_overlay_loader_spec.lua`
-(`lua/nvim-treesitter/parsers.lua`), `lsp_capabilities_snapshot_spec.lua`
+(`lua/filetypes/goasm.lua`), `treesitter_custom_parsers_spec.lua`
+(`lua/plugins/nvim-treesitter/parsers.lua`), `lsp_capabilities_snapshot_spec.lua`
 (`lua/lsp/capabilities.lua`), `luasnippets_parse_spec.lua`
 (`lua/luasnippets/`), `chrome_spec.lua` and `ui_mode_spec.lua`
 (`lua/config/chrome.lua`, `lua/config/ui_mode.lua`), and
@@ -94,9 +92,8 @@ integration smoke test.
 - LuaCATS `---@param`/`---@return`/`---@class` annotations are used
   throughout `lua/util` and several `lua/lsp/*.lua` files; match this when
   adding new public functions.
-- Modules that wrap third-party APIs (`lua/lualine/themes/*`,
-  `lua/nvim-treesitter/parsers.lua`) mirror the upstream plugin's own
-  directory/module naming convention so
+- Modules that a third-party API looks up by name (`lua/lualine/themes/*`)
+  mirror the upstream plugin's own directory/module naming convention so
   `require("<plugin-namespace>.<category>.<name>")` resolves without extra
   glue code.
 

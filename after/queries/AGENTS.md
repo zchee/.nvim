@@ -10,7 +10,7 @@ total: `diff`, `go`, `json`, `lua`, `markdown`, `markdown_inline`, `printf`,
 `; extends` (or `;; extends`) modeline convention to *merge* additional
 captures into the installed query of the same name/kind rather than
 replacing it. The base queries of the custom grammars (`goasm` among them)
-are not kept here: their `lua/nvim-treesitter/parsers.lua` entries set
+are not kept here: their `lua/plugins/nvim-treesitter/parsers.lua` entries set
 `install_info.queries`, so install puts the grammar repo's own queries in
 the install dir.
 
@@ -48,7 +48,7 @@ None directly in this directory (plus an untracked `.DS_Store`) — every
   outright, omit the modeline (no file here does). A file here without the
   modeline never becomes the base query of a custom grammar either: the
   install dir comes first on the rtp, so its copy wins. Give such a grammar
-  `install_info.queries` in `lua/nvim-treesitter/parsers.lua` instead.
+  `install_info.queries` in `lua/plugins/nvim-treesitter/parsers.lua` instead.
 - Before adding an `injection.language "<x>"` capture, confirm a parser for
   `<x>` is installed (`~/.local/share/nvim/tree-sitter-main/parser/<x>.so`,
   nvim-treesitter's `install_dir` from `lua/plugins/tree-sitter.lua`) -- an
@@ -63,7 +63,7 @@ None directly in this directory (plus an untracked `.DS_Store`) — every
   inside the injected range.
 - `vim.treesitter.query.get_files(<lang>, <kind>)` lists the files a query
   resolves from; a file here missing from that list is not loaded.
-- After changing a parser entry in `lua/nvim-treesitter/parsers.lua`,
+- After changing a parser entry in `lua/plugins/nvim-treesitter/parsers.lua`,
   install it with nvim-treesitter's `:TSInstall <name>` and check
   `~/.local/share/nvim/tree-sitter-main/parser/<name>.so` exists before
   assuming a query referencing that language will work.

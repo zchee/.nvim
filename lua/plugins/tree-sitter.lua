@@ -2,7 +2,7 @@
 -- highlighting/indent are started per buffer from the FileType autocmd below,
 -- parser management goes through require("nvim-treesitter").install() /
 -- :TSUpdate, and incremental selection is hand-rolled in
--- plugins/treesitter_selection.lua.
+-- plugins/nvim-treesitter/treesitter_selection.lua.
 require("plugins.ts_context_commentstring")
 
 -- filetype -> parser routing (core API, unchanged from master)
@@ -52,16 +52,24 @@ do
   end
 end
 
--- Custom/forked grammars live in lua/nvim-treesitter/parsers.lua -- a user
--- module that shadows the plugin registry by runtimepath order, because
--- install.lua's reload_parsers() re-requires that module and would wipe any
--- runtime mutation done here.
+-- install and update re-require the registry and then fire this event, so the
+-- custom grammars have to be merged in again every time.
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("treesitter_custom_parsers", { clear = true }),
+  pattern = "TSUpdate",
+  callback = function()
+    local registry = require("nvim-treesitter.parsers")
+    for lang, info in pairs(require("plugins.nvim-treesitter.parsers")) do
+      registry[lang] = info
+    end
+  end,
+})
 
 -- main has no ensure_installed: parsers are installed on demand.
 -- Bootstrap/repair with :TSEnsureInstalled; the spec's build = ":TSUpdate"
 -- keeps them in sync with registry revisions on plugin updates.
 vim.api.nvim_create_user_command("TSEnsureInstalled", function()
-  nts.install(require("plugins.treesitter_parsers"))
+  nts.install(require("plugins.nvim-treesitter.treesitter_parsers"))
 end, { desc = "Install all configured tree-sitter parsers" })
 
 -- Keyed on the resolved parser language, not the filetype.
@@ -112,7 +120,7 @@ for _, buf in ipairs(vim.api.nvim_list_bufs()) do
   end
 end
 
-require("plugins.treesitter_selection").setup({
+require("plugins.nvim-treesitter.treesitter_selection").setup({
   init_selection = "gnn",
   node_incremental = "grn",
   node_decremental = "grm",

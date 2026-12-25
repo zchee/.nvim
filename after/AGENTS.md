@@ -37,7 +37,7 @@ lives in the subdirectories below.
 - Files here only take effect once the filetype (for `ftplugin/`) or the
   Tree-sitter parser/language (for `queries/`) is registered elsewhere --
   check root `filetype.lua`, `lua/plugins/tree-sitter.lua` and
-  `lua/nvim-treesitter/parsers.lua` first.
+  `lua/plugins/nvim-treesitter/parsers.lua` first.
 - `after/` is a Neovim runtime convention (`:h after-directory`); no Lua
   wiring is needed to make a correctly named file load.
 

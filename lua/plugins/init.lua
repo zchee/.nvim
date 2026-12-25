@@ -303,7 +303,7 @@ return {
       library = {
         "lazy.nvim",
         "plenary.nvim",
-        -- lua/nvim-treesitter/parsers.lua shadows the upstream registry
+        -- the ParserInfo type of plugins/nvim-treesitter/parsers.lua
         "nvim-treesitter",
         {
           path = "${3rd}/luv/library",

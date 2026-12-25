@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-31 | Updated: 2026-10-02 -->
+<!-- Generated: 2026-07-31 | Updated: 2026-12-26 -->
 
 # lua/plugins
 
@@ -54,9 +54,10 @@ holds no switched-off specs, so every module below is live.
 | `telescope.lua` | nvim-telescope/telescope.nvim; `fd`-based `find_files` excluding `.git`/`_tmp`, ghq via `util.go_path`; `find_files`/`live_grep` are wrapped to run in the current buffer's first LSP workspace folder, looked up per call (a caller's own `cwd` wins); no ui-select extension, so `vim.ui.select` stays snacks' |
 | `tiny_inline_diagnostic.lua` | rachartier/tiny-inline-diagnostic.nvim: "modern" preset with transparent background, source shown when several, multiline messages; loads on `LspAttach` |
 | `todo-comment.lua` | folke/todo-comments.nvim setup module: options, a `snacks.picker` preload guard armed around `setup()` so todo-comments does not load the picker, and a `BufWinEnter`/`WinResized` repaint that calls the idempotent `highlight.attach()` before `_update()` so a file opened into an already-known window is painted |
-| `tree-sitter.lua` | nvim-treesitter (main branch): FileType-driven `vim.treesitter.start()`/indentexpr, install_dir `tree-sitter-main`, :TSEnsureInstalled; parser routing (`hcl` for docker-bake, `cpp` for metal; zsh uses its own parser) |
-| `treesitter_parsers.lua` | Parser list for :TSEnsureInstalled (ported master ensure_installed) |
-| `treesitter_selection.lua` | Hand-rolled incremental selection (gnn/grn/grm/grc); replaces the removed master module; a visual mode the user starts (`ModeChanged n:[vV^V]`) resets the node stack; tested by `tests/treesitter_selection_spec.lua` |
+| `tree-sitter.lua` | nvim-treesitter (main branch, unpinned): FileType-driven `vim.treesitter.start()`/indentexpr, install_dir `tree-sitter-main`, :TSEnsureInstalled, merges `nvim-treesitter/parsers.lua` into the plugin's registry on `User TSUpdate`; parser routing (`hcl` for docker-bake, `cpp` for metal; zsh uses its own parser) |
+| `nvim-treesitter/parsers.lua` | Custom and forked grammars, as a plain table of registry entries; tested by `tests/treesitter_custom_parsers_spec.lua` |
+| `nvim-treesitter/treesitter_parsers.lua` | Parser list for :TSEnsureInstalled (ported master ensure_installed) |
+| `nvim-treesitter/treesitter_selection.lua` | Hand-rolled incremental selection (gnn/grn/grm/grc); replaces the removed master module; a visual mode the user starts (`ModeChanged n:[vV^V]`) resets the node stack; tested by `tests/treesitter_selection_spec.lua` |
 | `ts_context_commentstring.lua` | JoosepAlviste/nvim-ts-context-commentstring; sets `vim.g.skip_ts_context_commentstring_module` |
 | `ts_context_commentstring_compat.lua` | Internal shim guarding `is_treesitter_active` against a nil Tree-sitter parser |
 | `which-key.lua` | Options table for folke/which-key.nvim (modern preset, custom icon glyphs); consumed in function form, `opts = function() return require("plugins.which-key") end` |
@@ -103,8 +104,9 @@ holds no switched-off specs, so every module below is live.
   `tests/neo_tree_compat_spec.lua`, `tests/snacks_compat_spec.lua`,
   `tests/ts_context_commentstring_compat_spec.lua` (the `*_compat.lua` shims),
   `tests/rustaceanvim_cargo_config_spec.lua` (`rustaceanvim.lua`),
-  `tests/treesitter_selection_spec.lua` (`treesitter_selection.lua`),
-  `tests/parsers_overlay_loader_spec.lua` (`../nvim-treesitter/parsers.lua`),
+  `tests/treesitter_selection_spec.lua`
+  (`nvim-treesitter/treesitter_selection.lua`),
+  `tests/treesitter_custom_parsers_spec.lua` (`nvim-treesitter/parsers.lua`),
   and `tests/perf/warmup_spec.lua`, whose full-config children check that the
   warmup and the lazy `InsertEnter` path configure autopairs/LuaSnip/blink
   identically. Each spec appends the repo root to `runtimepath`/`package.path`

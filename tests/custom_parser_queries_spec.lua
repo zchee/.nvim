@@ -1,8 +1,8 @@
 ---@diagnostic disable: undefined-global
 -- Regression spec for the queries of the custom Tree-sitter grammars.
 --
--- nvim-treesitter ships no queries for the grammars lua/nvim-treesitter/parsers.lua
--- adds, so each of those entries sets install_info.queries and install copies
+-- nvim-treesitter ships no queries for the grammars
+-- lua/plugins/nvim-treesitter/parsers.lua adds, so each of those entries sets install_info.queries and install copies
 -- (url) or symlinks (path) the grammar repo's own queries/ into
 -- install_dir/queries/<lang>. Without them the parser still attaches,
 -- vim.treesitter.start clears 'syntax', and the buffer renders with no colour

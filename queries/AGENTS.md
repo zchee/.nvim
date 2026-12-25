@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-31 | Updated: 2026-10-04 -->
+<!-- Generated: 2026-07-31 | Updated: 2026-12-26 -->
 
 # queries
 
@@ -26,7 +26,7 @@ and nvim-treesitter's install dir comes first on the rtp, so it wins.
 - Only add a query file here when the grammar ships no Neovim queries at
   all. When the grammar repo has queries written for Neovim (nvim-treesitter
   capture names), set `install_info.queries` on its entry in
-  `lua/nvim-treesitter/parsers.lua` instead: install then copies (url) or
+  `lua/plugins/nvim-treesitter/parsers.lua` instead: install then copies (url) or
   symlinks (path) them next to the parser, so they track the parser
   revision. `cel`, `ghostty`, `goasm`, `mustache` and `x86asm` work that
   way (pinned by `tests/custom_parser_queries_spec.lua`); hujson stays here
@@ -51,6 +51,6 @@ SKIP when the tree-sitter-hujson parser is not installed).
 
 ### External
 The tree-sitter-hujson parser (custom registry entry in
-`lua/nvim-treesitter/parsers.lua`) and nvim-treesitter's json queries.
+`lua/plugins/nvim-treesitter/parsers.lua`) and nvim-treesitter's json queries.
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

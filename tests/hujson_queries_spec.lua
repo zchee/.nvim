@@ -1,7 +1,7 @@
 ---@diagnostic disable: undefined-global
 -- Regression spec for the hujson Tree-sitter queries.
 --
--- tree-sitter-hujson is a custom registry entry (lua/nvim-treesitter/parsers.lua),
+-- tree-sitter-hujson is a custom registry entry (lua/plugins/nvim-treesitter/parsers.lua),
 -- so nvim-treesitter ships no queries/hujson/ for it, and the grammar repo's
 -- own queries/ is written for Zed (booleans as @constant.builtin, @indent/@end
 -- indents that nvim-treesitter's indentexpr ignores). Without a query the

@@ -1,32 +1,13 @@
--- Extends nvim-treesitter (main branch) parser registry with custom and
--- forked grammars.
+-- Custom and forked grammars for nvim-treesitter's parser registry.
 --
--- This user module shadows the plugin's lua/nvim-treesitter/parsers.lua via
--- runtimepath order ON PURPOSE: install.lua's reload_parsers() re-requires
--- "nvim-treesitter.parsers" right before every install/update, wiping any
--- runtime table mutation -- an overlay module is the only way custom entries
--- survive. It loads the plugin's own registry file first, then overlays.
+-- plugins.tree-sitter merges this table into require("nvim-treesitter.parsers")
+-- on the `User TSUpdate` event. nvim-treesitter re-requires its registry right
+-- before every install and update, which drops earlier changes to it, and then
+-- fires that event so they can be applied again.
 local util = require("util")
 
--- realpath, not normalize: when the repo sits on the runtimepath twice under
--- different spellings (~/.config/nvim symlink + the checkout path), a string
--- compare lets this file pick *itself* as the base registry and recurse until
--- the stack overflows. Resolving symlinks identifies the file, not its path.
-local this = vim.uv.fs_realpath(vim.fs.normalize(debug.getinfo(1, "S").source:sub(2)))
-local base
-for _, f in ipairs(vim.api.nvim_get_runtime_file("lua/nvim-treesitter/parsers.lua", true)) do
-  if vim.uv.fs_realpath(f) ~= this then
-    base = f
-    break
-  end
-end
--- read + load the source text directly: vim.loader patches loadfile() to
--- serve bytecode from its cache, which trips "wrong mode" here
-assert(base, "nvim-treesitter plugin registry not found in runtimepath")
-local f = assert(io.open(base, "r"))
-local src = f:read("*a")
-f:close()
-local parsers = assert(load(src, "@" .. base, "t"))()
+---@type table<string, ParserInfo>
+local parsers = {}
 
 -- custom grammars (not in the upstream registry). nvim-treesitter ships no
 -- queries for these, so `queries` makes install copy (url) or symlink (path)

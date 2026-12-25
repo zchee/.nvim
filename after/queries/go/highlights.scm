@@ -53,3 +53,21 @@
 
 ((const_spec (expression_list) @spell.const_string_literal)
  (#lua-match? @spell.const_string_literal "[a-z,A-Z-\/]"))
+
+; Upstream captures every field as @variable.member, declarations and uses
+; alike. Uses are @property here, so restate that and then, because the last
+; match on a node wins, the patterns that tell the other roles apart.
+(field_identifier) @property
+
+(call_expression
+  function: (selector_expression
+    field: (field_identifier) @function.method.call))
+
+(method_declaration
+  name: (field_identifier) @function.method)
+
+(method_elem
+  name: (field_identifier) @function.method)
+
+(field_declaration
+  name: (field_identifier) @variable.member)

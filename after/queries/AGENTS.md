@@ -1,12 +1,11 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-31 | Updated: 2026-10-04 -->
+<!-- Generated: 2026-07-31 | Updated: 2026-12-26 -->
 
 # after/queries
 
 ## Purpose
-Tree-sitter query overrides, one subdirectory per language/parser name (10
-total: `diff`, `go`, `json`, `lua`, `markdown`, `markdown_inline`, `printf`,
-`python`, `rust`, `yaml`). Every one uses Neovim/nvim-treesitter's
+Tree-sitter query overrides, one subdirectory per language/parser name. Every
+one uses Neovim/nvim-treesitter's
 `; extends` (or `;; extends`) modeline convention to *merge* additional
 captures into the installed query of the same name/kind rather than
 replacing it. The base queries of the custom grammars (`goasm` among them)
@@ -33,6 +32,7 @@ None directly in this directory (plus an untracked `.DS_Store`) — every
 | `python/` | `highlights.scm` (extends) | Highlights module/class/function/method docstrings and bare-string "attribute docstrings" as `@comment` |
 | `rust/` | `highlights.scm` (extends) | Inside an `invocations!` macro body (a flat `token_tree`, so every name would land on `@variable`), highlights the DSL's `field: kind "flag";` statements: field as `@property`, kind as `@keyword`, at priority 110 to beat the base query's equal-priority `@variable` |
 | `yaml/` | `injections.scm` (extends) | Injects `twig` (stand-in for the absent Jinja2 grammar, per the file's own comment) into block/flow scalar values containing `{{` or `{%`. No `twig` parser is installed today, so this injection is a no-op |
+| every other language | `highlights.scm` (extends) | Restates captures nvim-treesitter merged or renamed, so the colours stay the ones the colorscheme was written for (see below); `go/`, `lua/`, `python/` and `rust/` hold such patterns too, after their own |
 
 ## For AI Agents
 
@@ -55,7 +55,10 @@ None directly in this directory (plus an untracked `.DS_Store`) — every
   injection into an uninstalled grammar silently no-ops rather than erroring.
 
 ### Testing Requirements
-- No automated tests cover this directory's `.scm` content.
+- `tests/treesitter_highlights_spec.lua` checks the colours the
+  `highlights.scm` files produce and that each compiles against its parser;
+  `tests/go_injections_spec.lua` checks `go/injections.scm`. Run the first
+  after every nvim-treesitter update.
 - Real verification: open a buffer of the target language, place the cursor
   on the node in question, and use `:InspectTree` (or `:Inspect` for a
   single position) to confirm the expected capture group appears; for
@@ -94,26 +97,43 @@ None directly in this directory (plus an untracked `.DS_Store`) — every
   `ray-x/go.nvim`'s `after/queries/go/*.scm`) — preserve this convention
   when porting a query from elsewhere.
 
+### Keeping colours stable across nvim-treesitter updates
+nvim-treesitter is not pinned, and it renames highlight captures without
+notice. The colorscheme is written against the capture names of 2026-12-14
+(`194492ac`), so a later change is undone in one of two places:
+
+- A capture that only got a new name in one language is linked back in the
+  table at the end of `colors/equinusocio_material.lua`.
+- A capture that now covers what used to be two (`->` moved from `@operator`
+  to `@punctuation.delimiter`, Go field declarations and uses both became
+  `@variable.member`) is restated in `<lang>/highlights.scm`. A link would
+  recolour both halves.
+
+Things to know when adding to these files:
+- An extension's patterns run after the whole base query, and the last capture
+  on a node wins. Restating a generic pattern therefore also overrides the
+  specific ones upstream has after it; repeat those (`go/`) or exclude their
+  parents with `#not-has-parent?` (`lua/`, `rust/`, `kotlin/`).
+- Extensions follow `; inherits:`: `c/` also applies to cpp, cuda, glsl, hlsl,
+  ispc and objc, `ecma/` to javascript, typescript and tsx, `php_only/` to php,
+  `go/` to templ, `hcl/` to terraform. They run before the inheriting
+  language's own base query.
+- Highlight attributes add up. A restated capture replaces the colour below it
+  but cannot take its bold away, so `static` and `override` in TypeScript and
+  `_FOO` in Rust are bold.
+- Kept as upstream has them, on purpose: colours for syntax that had none
+  (zsh's `integer`, `always` and `${x:-y}`), the rewritten Vim script grammar,
+  the red command headings in `:help` pages, new injections (bash per
+  Dockerfile instruction, comment tags in PHP and TableGen), and `_FOO` as a
+  constant in C, which is the colour clangd gives macros anyway.
+
 ### Known Gotcha: `; extends` / `;; extends` must be on line 1
 An extends modeline that appears after a blank line (or any other content)
 is not honored — Neovim then treats the file as a full *replacement* of the
 upstream query instead of an extension, silently dropping every capture the
-upstream file provided. Audited every `.scm` file's literal first line:
-
-| File | Line 1 | Verdict |
-|------|--------|---------|
-| `diff/injections.scm` | `; extends` | OK |
-| `go/highlights.scm` | `;; extends` | OK |
-| `go/injections.scm` | `;; extends` | OK |
-| `go/locals.scm` | `;; extends` | OK |
-| `json/injections.scm` | `; extends` | OK |
-| `lua/highlights.scm` | `; extends` | OK |
-| `markdown/injections.scm` | `; extends` | OK |
-| `markdown_inline/highlights.scm` | `;; extends` | OK |
-| `printf/highlights.scm` | `;; extends` | OK |
-| `python/highlights.scm` | `; extends` | OK |
-| `rust/highlights.scm` | `;; extends` | OK |
-| `yaml/injections.scm` | `; extends` | OK |
+upstream file provided. List the first line of every file with
+`head -n 1 after/queries/*/*.scm`; all of them must be the modeline, except
+in a file that replaces the upstream query on purpose (there is none).
 
 No file in this repo has the modeline present-but-misplaced (i.e. after a
 blank line) — the specific silent-replacement bug does not currently occur

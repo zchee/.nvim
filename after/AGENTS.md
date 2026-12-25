@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-31 | Updated: 2026-10-04 -->
+<!-- Generated: 2026-07-31 | Updated: 2026-12-26 -->
 
 # after
 
@@ -9,7 +9,7 @@ rest of `runtimepath` (`$VIMRUNTIME` and plugins included), so files here get
 the final say over per-filetype buffer options and Tree-sitter query
 behavior. Three subdirectories: `ftplugin/` (per-filetype settings for 19
 filetypes, applied after the runtime's own ftplugin), `queries/` (Tree-sitter
-queries that `extends` nvim-treesitter's for 10 languages), and `syntax/` (holds only its
+queries that `extends` nvim-treesitter's), and `syntax/` (holds only its
 AGENTS.md; see `after/syntax/AGENTS.md`).
 
 ## Key Files
@@ -44,7 +44,8 @@ lives in the subdirectories below.
 ### Testing Requirements
 - Specs touching this directory: `tests/filetype_rules_spec.lua` (filetype
   detection that selects these ftplugins) and the probes recorded in each
-  commit. Nothing automated covers the `.scm` content.
+  commit; `tests/go_injections_spec.lua` and
+  `tests/treesitter_highlights_spec.lua` (the `.scm` files).
 - Real verification: `:verbose set <option>?` in a buffer of the filetype
   (ftplugin), `:InspectTree` / `:Inspect` and
   `vim.treesitter.query.get_files(<lang>, <kind>)` (queries).

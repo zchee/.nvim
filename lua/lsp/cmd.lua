@@ -2,7 +2,7 @@
 -- built when the server starts, not when the config resolves.
 --
 -- vim.lsp.enable() loads every lsp/<name>.lua, and the first FileType loads
--- them again (see AGENTS.md), so a table `cmd` pays its binary lookups
+-- them again, so a table `cmd` pays its binary lookups
 -- (util.bun_prefix, util.nodenv_prefix, vim.fn.exepath) in every session. A
 -- function `cmd` defers them, but vim.lsp then hands it only the dispatchers
 -- and the config: the spawn options it passes for a table `cmd` have to be

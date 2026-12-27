@@ -231,7 +231,7 @@ return {
       -- in-buffer float whose extmarks preview every occurrence as the new
       -- name is typed. Deliberately trigger-less: defaults.lazy = true means
       -- the require in lua/lsp/init.lua's <Leader>e mapping loads it, which
-      -- keeps every LSP keymap in that one file (see lua/AGENTS.md).
+      -- keeps every LSP keymap in that one file.
       "saecki/live-rename.nvim",
     },
   },

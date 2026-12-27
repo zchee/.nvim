@@ -344,7 +344,7 @@ vim.keymap.set({ "n" }, "<LocalLeader>f", function()
   local conform = require("conform")
   -- Mirrors format_on_save in lua/plugins/conform.lua: a literal lsp_format
   -- here would discard whatever a filetype pins, so the pin is handed back
-  -- instead. lua/lsp/AGENTS.md lists the pins and why each exists.
+  -- instead. The pins are the lsp_format values in formatters_by_ft there.
   local ft_opts = conform.formatters_by_ft[vim.bo.filetype]
   local pinned = type(ft_opts) == "table" and ft_opts.lsp_format or nil
   conform.format({ async = false, lsp_format = pinned or "fallback" })

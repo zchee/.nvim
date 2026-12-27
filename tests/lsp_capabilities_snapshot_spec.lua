@@ -15,7 +15,7 @@
 -- Run: nvim --headless -u NONE -i NONE -l tests/lsp_capabilities_snapshot_spec.lua
 -- (under -u NONE the ~/.config/nvim symlink puts this repo on the rtp; to
 -- test a copy's lua/lsp/init.lua, run it from the copy with XDG_CONFIG_HOME
--- pointed at an empty dir, as tests/AGENTS.md describes)
+-- pointed at an empty dir)
 vim.opt.runtimepath:append(vim.fn.getcwd())
 package.path = table.concat({
   vim.fn.getcwd() .. "/lua/?.lua",
@@ -87,8 +87,8 @@ end
 -- vim.lsp.enable recorded instead of run, so no server config resolves here.
 -- Then resolve every enabled config (and tsgo, registered but not enabled):
 -- the lsp/*.lua files and lua/lsp/init.lua load in every session, so none of
--- them may look a binary up on disk or on $PATH before its server starts
--- (lua/lsp/AGENTS.md) -- the node servers' lookups live in a function cmd.
+-- them may look a binary up on disk or on $PATH before its server starts.
+-- The node servers' lookups live in a function cmd.
 do
   package.loaded["lspkind"] = { init = function() end }
   local enable = vim.lsp.enable

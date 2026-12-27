@@ -19,7 +19,7 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
 |------|-------------|
 | `init.lua` | Entrypoint: `vim.loader`, VSCode branch, leader keys, RPC server fallback, lazy.nvim bootstrap |
 | `filetype.lua` | Custom `vim.filetype.add()` overrides for extensions, filenames, and patterns |
-| `CLAUDE.md` | Symlink to `AGENTS.md`, and the only `CLAUDE.md` in the repo: the per-directory symlinks were removed in c48ae83, so each subdirectory carries its `AGENTS.md` alone |
+| `CLAUDE.md` | Symlink to `AGENTS.md`; these are the only agent docs in the repo, subdirectories carry none |
 | `README.md` | One-line repo description |
 | `.luarc.json` | lua-language-server workspace settings: LuaJIT runtime, `lua/` require paths, and the `$VIMRUNTIME`, luv, blink.cmp, lazy.nvim and snacks.nvim type libraries |
 | `.stylua.toml` | StyLua formatter profile (2-space indent) |
@@ -29,19 +29,18 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
-| `lua/` | All Lua modules: core config, plugin specs, LSP wiring, helpers (see `lua/AGENTS.md`) |
-| `lsp/` | One `vim.lsp.Config` table per language server (`lsp/<server>.lua`), which `vim.lsp.config()` finds on the runtimepath; `lua/lsp/init.lua` enables them. No AGENTS.md of its own (see `lua/lsp/AGENTS.md`) |
-| `after/` | Late-loaded per-filetype settings and Tree-sitter query extensions (see `after/AGENTS.md`) |
-| `ftdetect/` | Filetype detection that has to read buffer content (see `ftdetect/AGENTS.md`) |
-| `ftplugin/` | Per-filetype settings for filetypes Neovim ships no ftplugin for; they load before `$VIMRUNTIME`'s own (see `ftplugin/AGENTS.md`) |
-| `queries/` | Tree-sitter queries for languages without bundled queries (see `queries/AGENTS.md`) |
-| `syntax/` | Legacy Vim syntax files, incl. generated `kitty.vim` (see `syntax/AGENTS.md`) |
-| `indent/` | Indent scripts (see `indent/AGENTS.md`) |
-| `colors/` | The `equinusocio_material` colorscheme (see `colors/AGENTS.md`) |
-| `path/` | Framework header paths (see `path/AGENTS.md`) |
-| `script/` | The kitty syntax generator and the perf harnesses (see `script/AGENTS.md`) |
-| `tests/` | Headless regression specs (see `tests/AGENTS.md`) |
-| `docs/` | Notes and references; holds only its `AGENTS.md` at present (see `docs/AGENTS.md`) |
+| `lua/` | All Lua modules: core config, plugin specs, LSP wiring, helpers |
+| `lsp/` | One `vim.lsp.Config` table per language server (`lsp/<server>.lua`), which `vim.lsp.config()` finds on the runtimepath; `lua/lsp/init.lua` enables them. |
+| `after/` | Late-loaded per-filetype settings and Tree-sitter query extensions |
+| `ftdetect/` | Filetype detection that has to read buffer content |
+| `ftplugin/` | Per-filetype settings for filetypes Neovim ships no ftplugin for; they load before `$VIMRUNTIME`'s own |
+| `queries/` | Tree-sitter queries for languages without bundled queries |
+| `syntax/` | Legacy Vim syntax files, incl. generated `kitty.vim` |
+| `indent/` | Indent scripts |
+| `colors/` | The `equinusocio_material` colorscheme |
+| `path/` | Framework header paths |
+| `script/` | The kitty syntax generator and the perf harnesses |
+| `tests/` | Headless regression specs |
 | `.claude/skills/` | Repo-local Claude Code skills: `add-lsp`, `add-plugin`, `nvim-search-plugin` |
 
 ## For AI Agents
@@ -62,7 +61,7 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
 - `nvim` starts the full configuration locally.
 - `nvim --headless "+Lazy! sync" +qa` bootstraps or updates plugins.
 - `nvim --headless -u NONE -i NONE -l tests/<name>_spec.lua` runs a
-  regression spec (see `tests/AGENTS.md` for the list).
+  regression spec; most specs say what they cover in a header comment.
 - `nvim --clean --headless -l <file>` with `loadfile()` asserts is the quick
   syntax check for edited Lua modules.
 - `kitty +launch script/gen-kitty-syntax.py`, run from the repo root,

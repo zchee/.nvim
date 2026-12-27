@@ -85,6 +85,25 @@ local cases = {
     ft = "sh",
     why = "a #!/bin/sh script containing {{ .X }} is still sh",
   },
+  -- shebangs: the runtime calls every Bourne-like script sh; bash ones are bash here
+  { path = "env-bash", lines = { "#!/usr/bin/env bash", "set -eu" }, ft = "bash", why = "#!/usr/bin/env bash" },
+  { path = "bin-bash", lines = { "#!/bin/bash" }, ft = "bash", why = "#!/bin/bash" },
+  { path = "env-split", lines = { "#!/usr/bin/env -S bash -eu" }, ft = "bash", why = "env -S with bash options" },
+  {
+    path = "bash-template",
+    lines = { "#!/usr/bin/env bash", 'echo "{{ .X }}"' },
+    ft = "bash",
+    why = "a bash script containing {{ .X }} is still bash",
+  },
+  { path = "env-sh", lines = { "#!/usr/bin/env sh", "# not bash" }, ft = "sh", why = "a POSIX sh script stays sh" },
+  { path = "bin-zsh", lines = { "#!/bin/zsh" }, ft = "zsh", why = "#!/bin/zsh" },
+  {
+    path = "bash-in-path",
+    lines = { "#!/opt/bash/bin/python3" },
+    ft = "python",
+    why = "the interpreter decides, not a directory named bash",
+  },
+  { path = "tool.py", lines = { "#!/usr/bin/env bash" }, ft = "python", why = "an extension rule beats the shebang" },
   -- ragel, Doxygen and Clang module maps
   { path = "lexer.rl", ft = "ragel", why = "Ragel state machines" },
   { path = "Doxyfile", ft = "doxyfile", why = "Doxygen config" },

@@ -210,7 +210,13 @@ vim.filetype.add({
         local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 20, false)
         -- A #! line names the language; the content detection that runs
         -- after every pattern reads it, so let a script fall through to it.
+        -- That detection reports a bash script as sh (with b:is_bash set),
+        -- unlike the *.sh rule above, so name bash here. The runtime still
+        -- parses the line: "bash" in it counts only for a shell script.
         if lines[1] and lines[1]:find("^#!") then
+          if lines[1]:find("%f[%w_]bash%d*%f[^%w_]") and vim.filetype.match({ contents = lines }) == "sh" then
+            return "bash"
+          end
           return
         end
         for _, line in ipairs(lines) do

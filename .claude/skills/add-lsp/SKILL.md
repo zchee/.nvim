@@ -7,8 +7,7 @@ description: Add a new LSP server configuration following this repo's patterns. 
 
 Servers use Neovim's native `vim.lsp.config()` / `vim.lsp.enable()`;
 nvim-lspconfig is not installed. A server is one file, `lsp/<server_name>.lua`
-at the repo root, plus its name in the `vim.lsp.enable()` list. Background and
-the reasons behind each rule: `lua/lsp/AGENTS.md`.
+at the repo root, plus its name in the `vim.lsp.enable()` list.
 
 ### 1. Find out how the server takes its options
 

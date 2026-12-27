@@ -44,7 +44,6 @@ plugin.setup({
 
 - Do NOT put large config tables inline in `lua/plugins/init.lua` — always use a separate file.
 - Look at existing configs (e.g., `lua/plugins/snacks.lua`, `lua/plugins/copilot.lua`) for style reference.
-- Add a row for the new file to the Key Files table in `lua/plugins/AGENTS.md` (`owner/repo`, what it configures, anything unusual about how it loads).
 
 ### 3. Add keymaps
 

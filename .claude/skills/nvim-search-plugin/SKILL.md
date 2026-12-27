@@ -13,8 +13,6 @@ option name — is confirmed at its own source first.
 
 `lua/plugins/init.lua` is the inventory: search it for the capability and the
 candidate's `owner/repo` (commented-out specs count — the plugin was tried).
-`lua/plugins/AGENTS.md` explains the config modules under `lua/plugins/`, but it
-is not a complete list of specs, so do not conclude "not present" from it alone.
 
 Done when: the closest existing plugin is named, or none covers the capability.
 
@@ -59,7 +57,7 @@ Measure with `nvim --headless -i NONE "+luafile <abs path>"`; `nvim -l` skips
 the user config, so it has no filetypes, no LSP, and no plugins. `-i NONE`
 keeps the run off the real ShaDa: a full-config session writes it on exit, and
 sessions killed mid-write strand `main.shada.tmp.*` files until every later
-write fails with E138 (see `script/AGENTS.md`). Gemini's performance
+write fails with E138. Gemini's performance
 figures have been wrong here by two orders of magnitude and in the wrong
 direction — it ranked mini.pairs above nvim-autopairs where measurement showed
 the reverse.

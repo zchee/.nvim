@@ -187,6 +187,9 @@ dap.configurations.sh = {
   },
 }
 
+-- nvim-dap looks configurations up by filetype, and bash scripts open as bash.
+dap.configurations.bash = dap.configurations.sh
+
 dap.configurations.lua = {
   {
     type = "nlua",

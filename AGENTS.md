@@ -24,7 +24,7 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
 | `.luarc.json` | lua-language-server workspace settings: LuaJIT runtime, `lua/` require paths, and the `$VIMRUNTIME`, luv, blink.cmp, lazy.nvim and snacks.nvim type libraries |
 | `.stylua.toml` | StyLua formatter profile (2-space indent) |
 | `.gitignore` / `.gitleaksignore` | VCS and secret-scan exclusions |
-| `.github/workflows/ci.yaml` | GitHub Actions for pushes and pull requests to `main`: `stylua --check .`, and every `tests/*_spec.lua` on Neovim nightly with the plugins named in its `SPEC_PLUGINS` cloned into `stdpath("data")/lazy` |
+| `.github/workflows/ci.yaml` | GitHub Actions for pushes to `main` and every pull request, whatever its base: `stylua --check .`, and every `tests/*_spec.lua` (not `tests/perf/`) on Neovim nightly with the plugins named in its `SPEC_PLUGINS` cloned into `stdpath("data")/lazy` |
 
 ## Subdirectories
 | Directory | Purpose |
@@ -86,7 +86,7 @@ All runtime directories are consumed directly by Neovim's runtimepath; `lua/`
 modules cross-reference via `require`.
 
 ### External
-- Neovim nightly (0.13-dev) — native `vim.lsp.config` API is required
+- Neovim nightly — native `vim.lsp.config` API is required
 - lazy.nvim — plugin manager, bootstrapped by `init.lua`
 - StyLua — formatting
 - macOS toolchains under `/opt/local` (MacPorts-style prefix) and Homebrew

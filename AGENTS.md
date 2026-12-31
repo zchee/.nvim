@@ -54,7 +54,8 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
   `util.homebrew_prefix()` returns the actual Homebrew prefix.
 - Plugin specs default to `lazy = true` with the narrowest trigger
   (`ft`, `cmd`, `keys`, `event`).
-- LSP keymaps are set globally in `lua/lsp/init.lua`, not per-server.
+- Global LSP keymaps are set in `lua/lsp/init.lua`; a buffer-local one for a
+  single server goes in `lua/lsp/on_attach.lua`.
 - Use LuaJIT-compatible Lua with 2-space indentation (`.stylua.toml`).
 
 ### Testing Requirements

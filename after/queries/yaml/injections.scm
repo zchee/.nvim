@@ -16,3 +16,6 @@
   (#set! injection.language "twig")
   (#contains? @injection.content "{%")
 )
+((string_scalar) @injection.content
+  (#any-contains? @injection.content "${" "%{")
+  (#set! injection.language "hcl"))

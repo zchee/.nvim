@@ -82,11 +82,6 @@ through native `vim.lsp.config()` / `vim.lsp.enable()` — one
 
 ## Dependencies
 
-### Internal
-All runtime directories are consumed directly by Neovim's runtimepath; `lua/`
-modules cross-reference via `require`.
-
-### External
 - Neovim nightly — native `vim.lsp.config` API is required
 - lazy.nvim — plugin manager, bootstrapped by `init.lua`
 - StyLua — formatting
@@ -95,9 +90,9 @@ modules cross-reference via `require`.
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->
 
 ## Commit & Pull Request Guidelines
-Recent commits use short, scope-first subjects such as `lsp: fix lua_ls cmd
-path` and `lua/plugins: disable cmp.setup.cmdline`. Keep subjects imperative
-and within 72 characters. Pull requests should explain the affected
-plugin/server/filetype, list the exact `nvim --headless` checks you ran, and
-include screenshots or terminal captures for visible UI changes. Link related
-issues when applicable.
+Use short, scope-first subjects such as `filetype: open every .sh file as
+bash` or `lsp/yamlls: format YAML with single quotes and 200 columns`. Keep
+subjects imperative and within 72 characters. Pull requests should explain
+the affected plugin/server/filetype, list the exact `nvim --headless` checks
+you ran, and include screenshots or terminal captures for visible UI
+changes. Link related issues when applicable.
